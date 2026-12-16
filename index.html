@@ -6,6 +6,19 @@
   <title>碩頂財神發紅包-搖出大獎</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <style>
+    .host-title {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+    .host-avatar {
+      width: 44px;
+      height: 44px;
+      object-fit: cover;
+      object-position: top;
+      background: rgba(0, 0, 0, 0.35);
+    }
     :root {
       --red-dark: #7a0000;
       --red-main: #c62828;
@@ -187,7 +200,7 @@
 
   <!-- 1. 角色選擇 -->
   <div id="view-select" class="card">
-    <h1 class="gold-text">🧧 財神爺發紅包（手機搖一搖）🧧</h1>
+    <h1 class="gold-text">🧧 財神爺發紅包｜手機搖一搖｜🧧</h1>
     <p>支援 200 人同場競技！掃描 QR Code 加入，倒數 30 秒瘋狂搖動手機搶紅包！</p>
     <div style="margin-top: 20px;">
       <button class="btn" onclick="initHost()">🖥️ 我是大螢幕（建立房間）</button>
@@ -197,7 +210,11 @@
 
   <!-- 2. 大螢幕端 -->
   <div id="view-host" class="card hidden">
-    <h2 class="gold-text">🧧 發紅包即時戰況 🧧</h2>
+    <h2 class="gold-text host-title">
+  <img src="./chiu.png" alt="頭像" class="host-avatar" />
+  財神爺發紅包 — 即時戰況
+  <img src="./chiu.png" alt="頭像" class="host-avatar" />
+</h2>
     <div id="host-layout">
       <div style="text-align: center; background: rgba(0,0,0,0.25); padding: 15px; border-radius: 12px;">
         <div>📱 掃碼加入遊戲</div>
