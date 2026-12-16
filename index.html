@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>財神爺發紅包 - 手機搖一搖大賽</title>
+  <!-- 引入 PeerJS 進行點對點即時連線 & QRCode 產生器 -->
+  <script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <style>
+    :root {
+      --red-dark: #8b0000;
+      --red-main: #d32f2f;
+      --gold: #ffd700;
+      --gold-light: #fff3b0;
+    }
+    * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
+    body {
+      margin: 0;
+      font-family: "Microsoft JhengHei", "PingFang TC", sans-serif;
+      background: radial-gradient(circle at center, var(--red-main), var(--red-dark));
+      color: #fff;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow-x: hidden;
+    }
+    h1, h2, h3 { margin: 0.4em 0; text-shadow: 2px 2px 4px rgba(0,0,0,0.5); }
+    .gold-text { color: var(--gold); }
+    .card {
+      background: rgba(0, 0, 0, 0.35);
+      border: 2px solid var(--gold);
+      border-radius: 16px;
+      padding: 24px;
+      width: 90%;
+      max-width: 960px;
+      text-align: center;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    }
+    .btn {
+      background: linear-gradient(180deg, #ffe55c, #ffb700);
+      color: #6b0000;
+      border: none;
+      border-radius: 50px;
+      padding: 14px 32px;
+      font-size: 1.2rem;
+      font-weight: bold;
+      cursor: pointer;
+      box-shadow: 0 4px 15px rgba(255, 215, 0, 0.4);
+      transition: transform 0.1s;
+      margin: 10px;
+    }
+    .btn:active { transform: scale(0.95); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    input {
+      padding: 12px 16px;
+      font-size: 1.1rem;
+      border-radius: 8px;
+      border: 2px solid var(--gold);
+      width: 80%;
+      max-width: 300px;
+      margin: 10px 0;
+      text-align: center;
+    }
+    .hidden { display: none !important; }
+
+    /* 大螢幕專區樣式 */
+    #host-layout {
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      gap: 20px;
+      align-items: start;
+      text-align: left;
+    }
+    @media (max-width: 768px) {
+      #host-layout { grid-template-columns: 1fr; }
+    }
+    #qrcode-box {
+      background: #fff;
+      padding: 15px;
+      border-radius: 12px;
+      display: inline-block;
+      margin: 10px auto;
+    }
+    .track-container {
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 12px;
+      padding: 15px;
+      min-height: 360px;
+    }
+    .racer-row {
+      margin-bottom: 12px;
+      background: rgba(0,0,0,0.3);
+      border-radius: 8px;
+      padding: 8px 12px;
+    }
+    .racer-info {
+      display: flex;
+      justify-content: space-between;
+      font-weight: bold;
+      margin-bottom: 5px;
+    }
+    .progress-bar-bg {
+      background: rgba(255,255,255,0.2);
+      height: 22px;
+      border-radius: 11px;
+      overflow: hidden;
+      position: relative;
+    }
+    .progress-bar-fill {
+      background: linear-gradient(90deg, #ff9800, #ffd700);
+      height: 100%;
+      width: 0%;
+      transition: width 0.15s linear;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      padding-right: 6px;
+      font-size: 14px;
+    }
+    #timer-display {
+      font-size: 3.5rem;
+      font-weight: 900;
+      color: var(--gold);
+      text-align: center;
+      margin: 5px 0;
+    }
+
+    /* 手機玩家端樣式 */
+    .shake-box {
+      width: 200px;
+      height: 200px;
+      margin: 20px auto;
+      border-radius: 50%;
+      background: radial-gradient(circle, #ffe55c, #ff9800);
+      color: #8b0000;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      font-weight: bold;
+      box-shadow: 0 0 30px rgba(255, 215, 0, 0.7);
+      cursor: pointer;
+    }
+    .shaking-anim {
+      animation: shake 0.2s infinite;
+    }
+    @keyframes shake {
+      0% { transform: rotate(0deg) scale(1.05); }
+      25% { transform: rotate(10deg) scale(1.05); }
+      50% { transform: rotate(0deg) scale(1.05); }
+      75% { transform: rotate(-10deg) scale(1.05); }
+      100% { transform: rotate(0deg) scale(1.05); }
+    }
+
+    /* 頒獎台樣式 */
+    .podium {
+      display: flex;
+      justify-content: center;
+      align-items: flex-end;
+      gap: 15px;
+      margin-top: 25px;
+    }
+    .podium-item {
+      background: linear-gradient(180deg, var(--gold), #d4af37);
+      color: #6b0000;
+      border-radius: 12px 12px 0 0;
+      padding: 15px;
+      width: 140px;
+      font-weight: bold;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.4);
+    }
+    .rank-1 { height: 180px; order: 2; border: 3px solid #fff; }
+    .rank-2 { height: 140px; order: 1; }
+    .rank-3 { height: 110px; order: 3; }
+  </style>
+</head>
+<body>
+
+  <!-- 1. 角色選擇畫面 -->
+  <div id="view-select" class="card">
+    <h1 class="gold-text">🧧 財神爺發紅包（手機搖一搖）🧧</h1>
+    <p>大螢幕投影 QR Code，全員掃碼倒數 30 秒瘋狂搖動手機搶紅包！</p>
+    <div style="margin-top: 20px;">
+      <button class="btn" onclick="initHost()">🖥️ 我是大螢幕（建立房間）</button>
+      <button class="btn" onclick="initPlayerManual()">📱 我是參加者（輸入房號）</button>
+    </div>
+  </div>
+
+  <!-- 2. 大螢幕畫面 (Host) -->
+  <div id="view-host" class="card hidden">
+    <h2 class="gold-text">🧧 財神爺發紅包 — 即時戰況 🧧</h2>
+    <div id="host-layout">
+      <!-- 左側 QR Code 與控制區 -->
+      <div style="text-align: center; background: rgba(0,0,0,0.25); padding: 15px; border-radius: 12px;">
+        <div>📱 掃碼加入遊戲</div>
+        <div id="qrcode-box"></div>
+        <div>房號：<strong id="host-room-id" class="gold-text" style="font-size: 1.3rem;">建立中...</strong></div>
+        <div style="margin-top: 8px;">已加入人數：<strong id="player-count" class="gold-text">0</strong> 人</div>
+        <div id="timer-display">30s</div>
+        <button id="btn-start" class="btn" onclick="startGame()" disabled>🚀 開始 30 秒倒數</button>
+        <button id="btn-reset" class="btn hidden" onclick="resetGame()">🔄 再玩一局</button>
+      </div>
+
+      <!-- 右側賽道 / 頒獎台 -->
+      <div>
+        <div id="race-area" class="track-container">
+          <h3 class="gold-text" style="text-align: center;">🏆 即時衝刺排行榜 (Top 10)</h3>
+          <div id="racer-list">
+            <p style="text-align: center; opacity: 0.7; margin-top: 80px;">等待玩家掃碼加入中...</p>
+          </div>
+        </div>
+
+        <!-- 結束頒獎台 -->
+        <div id="podium-area" class="track-container hidden" style="text-align: center;">
+          <h2 class="gold-text">🎉 恭喜前 3 名獲得長官紅包！ 🎉</h2>
+          <div id="podium-box" class="podium"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. 手機玩家畫面 (Player) -->
+  <div id="view-player" class="card hidden" style="max-width: 450px;">
+    <h2 class="gold-text">🧧 財神爺發紅包 🧧</h2>
+
+    <!-- 加入表單 -->
+    <div id="player-join-form">
+      <div id="manual-room-box">
+        <input type="text" id="input-room-id" placeholder="請輸入大螢幕上的房號" />
+      </div>
+      <input type="text" id="input-player-name" placeholder="請輸入你的名字 / 暱稱" maxlength="10" />
+      <br />
+      <button class="btn" onclick="joinRoom()">加入搶紅包！</button>
+      <p id="join-status" style="color: #ffd700; font-size: 0.9rem;"></p>
+    </div>
+
+    <!-- 等待與搖晃區 -->
+    <div id="player-game-area" class="hidden">
+      <h3 id="player-greeting" class="gold-text"></h3>
+      <p id="player-instruction">請盯緊大螢幕，倒數開始後瘋狂搖動手機！</p>
+
+      <div id="shake-trigger" class="shake-box" onclick="manualTap()">
+        <span style="font-size: 3rem;">🧧</span>
+        <span id="shake-btn-text">準備中...</span>
+      </div>
+
+      <div>目前累積能量：<strong id="my-score" class="gold-text" style="font-size: 1.5rem;">0</strong></div>
+      <p style="font-size: 0.8rem; opacity: 0.7; margin-top: 15px;">
+        💡 提示：上下大力搖晃手機累積最快！（若無感應器亦可快速點擊圓圈）
+      </p>
+    </div>
+  </div>
+
+  <script>
+    let peer = null;
+    let connections = []; // Host 端儲存所有玩家連線
+    let players = {};     // { peerId: { name, score } }
+    let gameState = 'WAITING'; // WAITING, PLAYING, FINISHED
+    let timeLeft = 30;
+    let timerInterval = null;
+
+    // Player 端變數
+    let hostConn = null;
+    let myScore = 0;
+    let isPlaying = false;
+    let lastX = null, lastY = null, lastZ = null;
+    let lastShakeTime = 0;
+
+    // 檢查網址是否帶有 ?room=XXXX 參數（掃碼直接進入）
+    window.onload = () => {
+      const urlParams = new URLSearchParams(window.location.search);
+      const roomParam = urlParams.get('room');
+      if (roomParam) {
+        document.getElementById('view-select').classList.add('hidden');
+        document.getElementById('view-player').classList.remove('hidden');
+        document.getElementById('input-room-id').value = roomParam;
+        document.getElementById('manual-room-box').classList.add('hidden');
+      }
+    };
+
+    // ================= 大螢幕 (HOST) 邏輯 =================
+    function initHost() {
+      document.getElementById('view-select').classList.add('hidden');
+      document.getElementById('view-host').classList.remove('hidden');
+
+      // 產生簡短 5 碼房號
+      const shortId = 'RED' + Math.floor(1000 + Math.random() * 9000);
+      peer = new Peer(shortId);
+
+      peer.on('open', (id) => {
+        document.getElementById('host-room-id').innerText = id;
+        document.getElementById('btn-start').disabled = false;
+
+        // 產生包含房號的 QR Code
+        const joinUrl = `${window.location.origin}${window.location.pathname}?room=${id}`;
+        new QRCode(document.getElementById('qrcode-box'), {
+          text: joinUrl,
+          width: 180,
+          height: 180
+        });
+      });
+
+      peer.on('connection', (conn) => {
+        connections.push(conn);
+
+        conn.on('data', (data) => {
+          if (data.type === 'JOIN') {
+            players[conn.peer] = { name: data.name || '神秘嘉賓', score: 0 };
+            updateHostUI();
+            // 同步目前遊戲狀態給新加入者
+            conn.send({ type: 'STATE', state: gameState });
+          } else if (data.type === 'SHAKE' && gameState === 'PLAYING') {
+            if (players[conn.peer]) {
+              players[conn.peer].score += data.points;
+              updateHostUI();
+            }
+          }
+        });
+
+        conn.on('close', () => {
+          delete players[conn.peer];
+          updateHostUI();
+        });
+      });
+    }
+
+    function updateHostUI() {
+      const playerArr = Object.values(players);
+      document.getElementById('player-count').innerText = playerArr.length;
+
+      const listEl = document.getElementById('racer-list');
+      if (playerArr.length === 0) {
+        listEl.innerHTML = '<p style="text-align: center; opacity: 0.7; margin-top: 80px;">等待玩家掃碼加入中...</p>';
+        return;
+      }
+
+      // 依分數高到低排序，取前 10 名顯示在大螢幕
+      playerArr.sort((a, b) => b.score - a.score);
+      const top10 = playerArr.slice(0, 10);
+      const maxScore = Math.max(100, top10[0].score); // 動態滿條基準
+
+      listEl.innerHTML = top10.map((p, idx) => {
+        const pct = Math.min(100, Math.round((p.score / maxScore) * 100));
+        const medal = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `#${idx + 1}`;
+        return `
+          <div class="racer-row">
+            <div class="racer-info">
+              <span>${medal} ${escapeHtml(p.name)}</span>
+              <span class="gold-text">${p.score} 分</span>
+            </div>
+            <div class="progress-bar-bg">
+              <div class="progress-bar-fill" style="width: ${pct}%;">🧧</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function startGame() {
+      if (Object.keys(players).length === 0) {
+        alert('目前還沒有玩家加入喔！請先讓大家掃描 QR Code。');
+        return;
+      }
+      gameState = 'PLAYING';
+      timeLeft = 30;
+      document.getElementById('btn-start').classList.add('hidden');
+      document.getElementById('podium-area').classList.add('hidden');
+      document.getElementById('race-area').classList.remove('hidden');
+
+      // 歸零所有分數
+      for (let id in players) players[id].score = 0;
+      updateHostUI();
+
+      // 廣播開始訊號
+      broadcast({ type: 'STATE', state: 'PLAYING' });
+
+      timerInterval = setInterval(() => {
+        timeLeft--;
+        document.getElementById('timer-display').innerText = `${timeLeft}s`;
+        if (timeLeft <= 0) {
+          endGame();
+        }
+      }, 1000);
+    }
+
+    function endGame() {
+      clearInterval(timerInterval);
+      gameState = 'FINISHED';
+      broadcast({ type: 'STATE', state: 'FINISHED' });
+
+      document.getElementById('btn-reset').classList.remove('hidden');
+      document.getElementById('race-area').classList.add('hidden');
+      document.getElementById('podium-area').classList.remove('hidden');
+
+      const sorted = Object.values(players).sort((a, b) => b.score - a.score);
+      const top3 = [sorted[0], sorted[1], sorted[2]];
+
+      const podiumHtml = top3.map((p, i) => {
+        if (!p) return '';
+        const labels = ['👑 第 1 名', '🥈 第 2 名', '🥉 第 3 名'];
+        return `
+          <div class="podium-item rank-${i + 1}">
+            <div style="font-size: 1.1rem;">${labels[i]}</div>
+            <div style="font-size: 1.3rem; margin: 8px 0; word-break: break-all;">${escapeHtml(p.name)}</div>
+            <div>${p.score} 分</div>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('podium-box').innerHTML = podiumHtml;
+    }
+
+    function resetGame() {
+      gameState = 'WAITING';
+      timeLeft = 30;
+      document.getElementById('timer-display').innerText = '30s';
+      document.getElementById('btn-reset').classList.add('hidden');
+      document.getElementById('btn-start').classList.remove('hidden');
+      document.getElementById('podium-area').classList.add('hidden');
+      document.getElementById('race-area').classList.remove('hidden');
+      for (let id in players) players[id].score = 0;
+      updateHostUI();
+      broadcast({ type: 'STATE', state: 'WAITING' });
+    }
+
+    function broadcast(msg) {
+      connections.forEach(c => { if (c.open) c.send(msg); });
+    }
+
+    // ================= 玩家 (PLAYER) 邏輯 =================
+    function initPlayerManual() {
+      document.getElementById('view-select').classList.add('hidden');
+      document.getElementById('view-player').classList.remove('hidden');
+    }
+
+    async function joinRoom() {
+      const roomId = document.getElementById('input-room-id').value.trim().toUpperCase();
+      const playerName = document.getElementById('input-player-name').value.trim();
+      const statusEl = document.getElementById('join-status');
+
+      if (!roomId || !playerName) {
+        statusEl.innerText = '請輸入房號與你的名字！';
+        return;
+      }
+
+      // iOS 13+ 必須在點擊事件中請求陀螺儀/加速度計權限
+      if (typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function') {
+        try {
+          const permission = await DeviceMotionEvent.requestPermission();
+          if (permission !== 'granted') {
+            alert('未允許動作感應器權限，遊戲開始時請改用「快速連點螢幕」遊玩！');
+          }
+        } catch (e) {
+          console.warn(e);
+        }
+      }
+
+      statusEl.innerText = '正在連線到大螢幕...';
+      peer = new Peer();
+
+      peer.on('open', () => {
+        hostConn = peer.connect(roomId);
+
+        hostConn.on('open', () => {
+          hostConn.send({ type: 'JOIN', name: playerName });
+          document.getElementById('player-join-form').classList.add('hidden');
+          document.getElementById('player-game-area').classList.remove('hidden');
+          document.getElementById('player-greeting').innerText = `嗨！${playerName}`;
+          setupMotionListener();
+        });
+
+        hostConn.on('data', (data) => {
+          if (data.type === 'STATE') {
+            handlePlayerState(data.state);
+          }
+        });
+
+        hostConn.on('error', () => {
+          statusEl.innerText = '連線失敗，請確認房號是否正確！';
+        });
+      });
+    }
+
+    function handlePlayerState(state) {
+      const box = document.getElementById('shake-trigger');
+      const btnText = document.getElementById('shake-btn-text');
+      const inst = document.getElementById('player-instruction');
+
+      if (state === 'WAITING') {
+        isPlaying = false;
+        myScore = 0;
+        document.getElementById('my-score').innerText = '0';
+        box.classList.remove('shaking-anim');
+        btnText.innerText = '等待開始...';
+        inst.innerText = '已成功加入！請看大螢幕等待主持人開始。';
+      } else if (state === 'PLAYING') {
+        isPlaying = true;
+        myScore = 0;
+        document.getElementById('my-score').innerText = '0';
+        box.classList.add('shaking-anim');
+        btnText.innerText = '瘋狂搖動！';
+        inst.innerText = '🔥 倒數開始！用力搖晃你的手機！ 🔥';
+      } else if (state === 'FINISHED') {
+        isPlaying = false;
+        box.classList.remove('shaking-anim');
+        btnText.innerText = '時間到！';
+        inst.innerText = '🎉 遊戲結束！快看大螢幕前 3 名得主是誰！';
+      }
+    }
+
+    function setupMotionListener() {
+      window.addEventListener('devicemotion', (event) => {
+        if (!isPlaying) return;
+        const acc = event.accelerationIncludingGravity;
+        if (!acc || acc.x === null) return;
+
+        if (lastX !== null) {
+          const deltaX = Math.abs(acc.x - lastX);
+          const deltaY = Math.abs(acc.y - lastY);
+          const deltaZ = Math.abs(acc.z - lastZ);
+
+          // 搖晃靈敏度門檻值
+          if (deltaX + deltaY + deltaZ > 22) {
+            const now = Date.now();
+            if (now - lastShakeTime > 120) { // 節流避免單次揮動重複計算過多次
+              lastShakeTime = now;
+              addScore(1);
+            }
+          }
+        }
+        lastX = acc.x;
+        lastY = acc.y;
+        lastZ = acc.z;
+      });
+    }
+
+    function manualTap() {
+      if (!isPlaying) return;
+      addScore(1);
+    }
+
+    function addScore(pts) {
+      myScore += pts;
+      document.getElementById('my-score').innerText = myScore;
+      if (hostConn && hostConn.open) {
+        hostConn.send({ type: 'SHAKE', points: pts });
+      }
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+  </script>
+</body>
+</html>
