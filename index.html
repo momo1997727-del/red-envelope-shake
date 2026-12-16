@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>財神爺發紅包 - 200人搖一搖大賽</title>
+  <title>碩頂財神發紅包-搖出大獎</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <style>
     :root {
@@ -15,7 +15,9 @@
     body {
       margin: 0;
       font-family: "Microsoft JhengHei", "PingFang TC", sans-serif;
-      background: radial-gradient(circle at center, var(--red-main), var(--red-dark));
+      background:
+        linear-gradient(rgba(35, 0, 0, 0.58), rgba(20, 0, 0, 0.72)),
+        url("./bg.jpg") center / cover no-repeat fixed;
       color: #fff;
       min-height: 100vh;
       display: flex;
@@ -195,7 +197,7 @@
 
   <!-- 2. 大螢幕端 -->
   <div id="view-host" class="card hidden">
-    <h2 class="gold-text">🧧 財神爺發紅包 — 即時戰況 🧧</h2>
+    <h2 class="gold-text">🧧 發紅包即時戰況 🧧</h2>
     <div id="host-layout">
       <div style="text-align: center; background: rgba(0,0,0,0.25); padding: 15px; border-radius: 12px;">
         <div>📱 掃碼加入遊戲</div>
