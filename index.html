@@ -6,45 +6,7 @@
   <title>碩頂財神發紅包-搖出大獎</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <style>
-function closeIntroGif() {
-      const overlay = document.getElementById('intro-gif-overlay');
-      if (!overlay || overlay.classList.contains('hidden')) return;
-
-      overlay.classList.add('fade-out');
-      setTimeout(() => {
-        overlay.classList.add('hidden');
-        enterRoomFromQrIfNeeded();
-      }, 350);
-    }
-
-    function enterRoomFromQrIfNeeded() {
-      const params = new URLSearchParams(window.location.search);
-      const roomCode = (params.get('room') || '').trim();
-      if (!roomCode) return;
-
-      // 1. 隱藏首頁選擇區、顯示參加者區（依你原本程式的區塊 ID 名稱調整）
-      const lobbyEl = document.getElementById('view-lobby') || document.getElementById('lobby') || document.getElementById('home-view');
-      const playerEl = document.getElementById('view-player') || document.getElementById('player-view') || document.getElementById('game-player');
-      if (lobbyEl) lobbyEl.classList.add('hidden');
-      if (playerEl) playerEl.classList.remove('hidden');
-
-      // 2. 自動填入房號（依你原本輸入框的 id 名稱調整，例如 room-input、join-room-id）
-      const roomInput =
-        document.getElementById('room-input') ||
-        document.getElementById('join-room-input') ||
-        document.getElementById('player-room-id') ||
-        document.querySelector('input[placeholder*="房號"]');
-      if (roomInput) {
-        roomInput.value = roomCode;
-        roomInput.dispatchEvent(new Event('input', { bubbles: true }));
-      }
-
-      // 3. 若你原本有「加入房間」的函式（例如 joinRoom()），可在這裡呼叫
-      if (typeof joinRoom === 'function') {
-        joinRoom(roomCode);
-      }
-    }
-.intro-overlay {
+    .intro-overlay {
       position: fixed;
       inset: 0;
       z-index: 9999;
@@ -287,7 +249,7 @@ function closeIntroGif() {
   </style>
 </head>
 <body>
-<!-- 開場 GIF 動畫層（按鈕壓在 GIF 上方） -->
+  <!-- 開場 GIF 動畫層（按鈕壓在 GIF 上方） -->
   <div id="intro-gif-overlay" class="intro-overlay" onclick="closeIntroGif()">
     <div class="intro-box" onclick="event.stopPropagation()">
       <img src="./god.gif" alt="開場動畫" class="intro-gif-img" />
@@ -296,6 +258,7 @@ function closeIntroGif() {
       </button>
     </div>
   </div>
+
   <!-- 1. 角色選擇 -->
   <div id="view-select" class="card">
     <h1 class="gold-text">🧧 財神爺發紅包｜手機搖一搖｜🧧</h1>
@@ -309,10 +272,10 @@ function closeIntroGif() {
   <!-- 2. 大螢幕端 -->
   <div id="view-host" class="card hidden">
     <h2 class="gold-text host-title">
-  <img src="./chiu.png" alt="chiu.png" class="host-avatar" />
-  財神爺發紅包 — 即時戰況
-  <img src="./chiu.png" alt="chiu.png" class="host-avatar" />
-</h2>
+      <img src="./chiu.png" alt="chiu.png" class="host-avatar" />
+      財神爺發紅包 — 即時戰況
+      <img src="./chiu.png" alt="chiu.png" class="host-avatar" />
+    </h2>
     <div id="host-layout">
       <div style="text-align: center; background: rgba(0,0,0,0.25); padding: 15px; border-radius: 12px;">
         <div>📱 掃碼加入遊戲</div>
@@ -379,15 +342,14 @@ function closeIntroGif() {
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 
   <script>
-    // 👇【重要】請將這裡換成你自己在 Firebase Console 取得的設定
     const FIREBASE_CONFIG = {
-    apiKey: "AIzaSyCivSgt4MXYR-nr8sBDZRhkK81DmEfxXmI",
-    authDomain: "red-envelope-200.firebaseapp.com",
-    databaseURL: "https://red-envelope-200-default-rtdb.asia-southeast1.firebasedatabase.app",
-    projectId: "red-envelope-200",
-    storageBucket: "red-envelope-200.appspot.com",
-    messagingSenderId: "165577381978",
-    appId: "1:165577381978:web:6abac55b31c1803d816063"
+      apiKey: "AIzaSyCivSgt4MXYR-nr8sBDZRhkK81DmEfxXmI",
+      authDomain: "red-envelope-200.firebaseapp.com",
+      databaseURL: "https://red-envelope-200-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "red-envelope-200",
+      storageBucket: "red-envelope-200.appspot.com",
+      messagingSenderId: "165577381978",
+      appId: "1:165577381978:web:6abac55b31c1803d816063"
     };
 
     firebase.initializeApp(FIREBASE_CONFIG);
@@ -402,34 +364,33 @@ function closeIntroGif() {
     // 玩家端狀態
     let myPlayerId = '';
     let myScore = 0;
-    let pendingDelta = 0;   // 批次累積尚未送出的分數
+    let pendingDelta = 0;
     let isPlaying = false;
     let lastX = null, lastY = null, lastZ = null;
     let lastShakeTime = 0;
-    let introAutoCloseTimer = null;
+    let pendingQrRoom = '';
 
     function closeIntroGif() {
       const overlay = document.getElementById('intro-gif-overlay');
       if (!overlay || overlay.classList.contains('hidden')) return;
-      clearTimeout(introAutoCloseTimer);
+
       overlay.classList.add('fade-out');
       setTimeout(() => {
         overlay.classList.add('hidden');
+        if (pendingQrRoom) {
+          document.getElementById('view-select').classList.add('hidden');
+          document.getElementById('view-player').classList.remove('hidden');
+          document.getElementById('input-room-id').value = pendingQrRoom;
+          document.getElementById('manual-room-box').classList.add('hidden');
+        }
       }, 350);
     }
 
-    // 頁面載入後最多顯示 4 秒自動收起（也可隨時點畫面或按鈕提前進入）
-    window.addEventListener(urlParams.get('room'), () => {
-      introAutoCloseTimer = setTimeout(closeIntroGif, 4000);
-    });
     window.onload = () => {
       const urlParams = new URLSearchParams(window.location.search);
-      const roomParam = urlParams.get('room');
+      const roomParam = (urlParams.get('room') || '').trim().toUpperCase();
       if (roomParam) {
-        document.getElementById('view-select').classList.add('hidden');
-        document.getElementById('view-player').classList.remove('hidden');
-        document.getElementById('input-room-id').value = roomParam.toUpperCase();
-        document.getElementById('manual-room-box').classList.add('hidden');
+        pendingQrRoom = roomParam;
       }
     };
 
@@ -457,12 +418,10 @@ function closeIntroGif() {
         height: 170
       });
 
-      // 監聽所有玩家資料
       roomRef.child('players').on('value', (snap) => {
         latestPlayersMap = snap.val() || {};
       });
 
-      // 監聽遊戲狀態變化（例如時間到或重置）
       roomRef.child('state').on('value', (snap) => {
         const st = snap.val();
         if (st === 'FINISHED') {
@@ -470,7 +429,6 @@ function closeIntroGif() {
         }
       });
 
-      // 大螢幕每 250ms 刷新一次排行榜，避免 200 人同時搖晃導致畫面卡頓
       renderTimer = setInterval(renderHostLeaderboard, 250);
     }
 
@@ -518,7 +476,6 @@ function closeIntroGif() {
       document.getElementById('podium-area').classList.add('hidden');
       document.getElementById('race-area').classList.remove('hidden');
 
-      // 將所有玩家分數歸零
       const resetUpdates = {};
       Object.keys(latestPlayersMap).forEach((pid) => {
         resetUpdates[`players/${pid}/score`] = 0;
@@ -594,7 +551,6 @@ function closeIntroGif() {
         return;
       }
 
-      // iOS 13+ 動作感應器授權
       if (typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function') {
         try {
           const permission = await DeviceMotionEvent.requestPermission();
@@ -614,7 +570,6 @@ function closeIntroGif() {
         return;
       }
 
-      // 用暱稱+隨機碼生成 ID，同裝置重整也能辨識
       myPlayerId = 'p_' + btoa(unescape(encodeURIComponent(playerName))).replace(/[^a-zA-Z0-9]/g, '').slice(0, 12) + '_' + Math.floor(100 + Math.random() * 900);
       myScore = 0;
       pendingDelta = 0;
@@ -631,12 +586,10 @@ function closeIntroGif() {
 
       setupMotionListener();
 
-      // 監聽房間狀態
       roomRef.child('state').on('value', (s) => {
         handlePlayerState(s.val());
       });
 
-      // 監聽排行榜以計算自己目前名次（每 1 秒更新一次名次顯示）
       roomRef.child('players').on('value', (s) => {
         const players = Object.entries(s.val() || {});
         players.sort((a, b) => (b[1].score || 0) - (a[1].score || 0));
@@ -646,7 +599,6 @@ function closeIntroGif() {
         }
       });
 
-      // 每 350ms 批次把累積的分數送上雲端，大幅降低 200 人同時寫入的壓力
       setInterval(() => {
         if (pendingDelta > 0 && myPlayerId) {
           const deltaToSend = pendingDelta;
