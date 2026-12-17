@@ -6,13 +6,43 @@
   <title>碩頂財神發紅包-搖出大獎</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <style>
-    function closeIntroGif() {
+function closeIntroGif() {
       const overlay = document.getElementById('intro-gif-overlay');
       if (!overlay || overlay.classList.contains('hidden')) return;
+
       overlay.classList.add('fade-out');
       setTimeout(() => {
         overlay.classList.add('hidden');
+        enterRoomFromQrIfNeeded();
       }, 350);
+    }
+
+    function enterRoomFromQrIfNeeded() {
+      const params = new URLSearchParams(window.location.search);
+      const roomCode = (params.get('room') || '').trim();
+      if (!roomCode) return;
+
+      // 1. 隱藏首頁選擇區、顯示參加者區（依你原本程式的區塊 ID 名稱調整）
+      const lobbyEl = document.getElementById('view-lobby') || document.getElementById('lobby') || document.getElementById('home-view');
+      const playerEl = document.getElementById('view-player') || document.getElementById('player-view') || document.getElementById('game-player');
+      if (lobbyEl) lobbyEl.classList.add('hidden');
+      if (playerEl) playerEl.classList.remove('hidden');
+
+      // 2. 自動填入房號（依你原本輸入框的 id 名稱調整，例如 room-input、join-room-id）
+      const roomInput =
+        document.getElementById('room-input') ||
+        document.getElementById('join-room-input') ||
+        document.getElementById('player-room-id') ||
+        document.querySelector('input[placeholder*="房號"]');
+      if (roomInput) {
+        roomInput.value = roomCode;
+        roomInput.dispatchEvent(new Event('input', { bubbles: true }));
+      }
+
+      // 3. 若你原本有「加入房間」的函式（例如 joinRoom()），可在這裡呼叫
+      if (typeof joinRoom === 'function') {
+        joinRoom(roomCode);
+      }
     }
 .intro-overlay {
       position: fixed;
