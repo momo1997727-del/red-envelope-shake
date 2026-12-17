@@ -6,11 +6,19 @@
   <title>碩頂財神發紅包-搖出大獎</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <style>
-    .intro-overlay {
+    function closeIntroGif() {
+      const overlay = document.getElementById('intro-gif-overlay');
+      if (!overlay || overlay.classList.contains('hidden')) return;
+      overlay.classList.add('fade-out');
+      setTimeout(() => {
+        overlay.classList.add('hidden');
+      }, 350);
+    }
+.intro-overlay {
       position: fixed;
       inset: 0;
       z-index: 9999;
-      background: rgba(18, 0, 0, 0.92);
+      background: rgba(15, 0, 0, 0.9);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -23,29 +31,40 @@
     }
     .intro-box {
       position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
       max-width: 92vw;
       max-height: 85vh;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 14px;
     }
     .intro-gif-img {
-      max-width: 100%;
-      max-height: 72vh;
-      border-radius: 14px;
-      border: 2px solid var(--gold);
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65);
+      display: block;
+      max-width: 92vw;
+      max-height: 82vh;
+      border-radius: 16px;
+      border: 2px solid var(--gold, #ffd700);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.7);
     }
-    .intro-skip-btn {
-      background: linear-gradient(180deg, #ffe55c, #ffb700);
-      color: #6b0000;
-      border: none;
-      border-radius: 50px;
-      padding: 10px 26px;
-      font-size: 1rem;
+    .intro-enter-btn {
+      position: absolute;
+      left: 50%;
+      bottom: 20px;
+      transform: translateX(-50%);
+      z-index: 2;
+      background: linear-gradient(180deg, #ffe975, #ffaa00);
+      color: #5c0000;
+      border: 2px solid #fff3b0;
+      border-radius: 999px;
+      padding: 11px 28px;
+      font-size: 1.05rem;
       font-weight: bold;
+      letter-spacing: 1px;
       cursor: pointer;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.55);
+      white-space: nowrap;
+    }
+    .intro-enter-btn:active {
+      transform: translateX(-50%) scale(0.97);
     }
     .host-title {
       display: inline-flex;
@@ -238,12 +257,12 @@
   </style>
 </head>
 <body>
-<!-- 開場 GIF 動畫層 -->
+<!-- 開場 GIF 動畫層（按鈕壓在 GIF 上方） -->
   <div id="intro-gif-overlay" class="intro-overlay" onclick="closeIntroGif()">
-    <div class="intro-box">
-      <img src="./god.gif" alt="開場動畫" class="god-gif-img" />
-      <button type="button" class="god-skip-btn" onclick="event.stopPropagation(); closeIntroGif()">
-        進入遊戲 ❯
+    <div class="intro-box" onclick="event.stopPropagation()">
+      <img src="./god.gif" alt="開場動畫" class="intro-gif-img" />
+      <button type="button" class="intro-enter-btn" onclick="closeIntroGif()">
+        進入遊戲
       </button>
     </div>
   </div>
