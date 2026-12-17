@@ -71,13 +71,16 @@
       object-position: top;
       background: rgba(0, 0, 0, 0.35);
     }
-    .player-title-img {
+   .player-title-img {
       display: block;
       width: 100%;
-      max-width: 310px;
+      max-width: 380px;
       height: auto;
       margin: 0 auto 10px;
       object-fit: contain;
+    }
+    #view-select .player-title-img {
+      max-width: 440px;
     }
     :root {
       --red-dark: #7a0000;
@@ -267,11 +270,10 @@
     </div>
   </div>
 
-  <!-- 1. 角色選擇 -->
+ <!-- 1. 角色選擇 -->
   <div id="view-select" class="card">
-    <h1 class="gold-text">🧧 財神爺發紅包｜手機搖一搖｜🧧</h1>
-    <p>支援 200 人同場競技！掃描 QR Code 加入，倒數 30 秒瘋狂搖動手機搶紅包！</p>
-    <div style="margin-top: 20px;">
+    <img src="./title-card.png" alt="財神爺發紅包 手機搖一搖" class="player-title-img" />
+    <div style="margin-top: 16px;">
       <button class="btn" onclick="initHost()">🖥️ 我是大螢幕（建立房間）</button>
       <button class="btn" onclick="initPlayerManual()">📱 我是參加者（輸入房號）</button>
     </div>
