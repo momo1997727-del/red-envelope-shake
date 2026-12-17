@@ -6,6 +6,47 @@
   <title>碩頂財神發紅包-搖出大獎</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <style>
+    .intro-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: rgba(18, 0, 0, 0.92);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      transition: opacity 0.35s ease;
+    }
+    .intro-overlay.fade-out {
+      opacity: 0;
+      pointer-events: none;
+    }
+    .intro-box {
+      position: relative;
+      max-width: 92vw;
+      max-height: 85vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+    .intro-gif-img {
+      max-width: 100%;
+      max-height: 72vh;
+      border-radius: 14px;
+      border: 2px solid var(--gold);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65);
+    }
+    .intro-skip-btn {
+      background: linear-gradient(180deg, #ffe55c, #ffb700);
+      color: #6b0000;
+      border: none;
+      border-radius: 50px;
+      padding: 10px 26px;
+      font-size: 1rem;
+      font-weight: bold;
+      cursor: pointer;
+    }
     .host-title {
       display: inline-flex;
       align-items: center;
@@ -197,7 +238,15 @@
   </style>
 </head>
 <body>
-
+<!-- 開場 GIF 動畫層 -->
+  <div id="intro-gif-overlay" class="intro-overlay" onclick="closeIntroGif()">
+    <div class="intro-box">
+      <img src="./intro.gif" alt="開場動畫" class="intro-gif-img" />
+      <button type="button" class="intro-skip-btn" onclick="event.stopPropagation(); closeIntroGif()">
+        進入遊戲 ❯
+      </button>
+    </div>
+  </div>
   <!-- 1. 角色選擇 -->
   <div id="view-select" class="card">
     <h1 class="gold-text">🧧 財神爺發紅包｜手機搖一搖｜🧧</h1>
@@ -308,7 +357,22 @@
     let isPlaying = false;
     let lastX = null, lastY = null, lastZ = null;
     let lastShakeTime = 0;
+    let introAutoCloseTimer = null;
 
+    function closeIntroGif() {
+      const overlay = document.getElementById('intro-gif-overlay');
+      if (!overlay || overlay.classList.contains('hidden')) return;
+      clearTimeout(introAutoCloseTimer);
+      overlay.classList.add('fade-out');
+      setTimeout(() => {
+        overlay.classList.add('hidden');
+      }, 350);
+    }
+
+    // 頁面載入後最多顯示 4 秒自動收起（也可隨時點畫面或按鈕提前進入）
+    window.addEventListener(urlParams.get('room'), () => {
+      introAutoCloseTimer = setTimeout(closeIntroGif, 4000);
+    });
     window.onload = () => {
       const urlParams = new URLSearchParams(window.location.search);
       const roomParam = urlParams.get('room');
