@@ -59,14 +59,16 @@
       transform: translateX(-50%) scale(0.97);
     }
     .host-title {
-      display: inline-flex;
+      display: flex;
+      flex-wrap: wrap;
       align-items: center;
       justify-content: center;
-      gap: 10px;
+      gap: 8px;
     }
     .host-avatar {
       width: 44px;
       height: 44px;
+      border-radius: 8px;
       object-fit: cover;
       object-position: top;
       background: rgba(0, 0, 0, 0.35);
@@ -283,7 +285,9 @@
   <div id="view-host" class="card hidden">
     <h2 class="gold-text host-title">
       <img src="./chiu.png" alt="chiu.png" class="host-avatar" />
-      財神爺發紅包 — 即時戰況
+      <img src="./lin.png" alt="lin.png" class="host-avatar" />
+      即時戰況
+      <img src="./ou.png" alt="ou.png" class="host-avatar" />
       <img src="./chiu.png" alt="chiu.png" class="host-avatar" />
     </h2>
     <div id="host-layout">
