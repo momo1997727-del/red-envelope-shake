@@ -76,7 +76,7 @@
     .host-title-card-img {
       display: block;
       width: 100%;
-      max-width: 220px;
+      max-width: 280px;
       height: auto;
       margin: 0 auto 10px;
       object-fit: contain;
@@ -315,7 +315,7 @@
 
       <div>
         <div id="race-area" class="track-container">
-          <h3 class="gold-text" style="text-align: center;">🏆 即時衝刺排行榜 (Top 10)</h3>
+          <h3 class="gold-text" style="text-align: center;">🏆 即時衝刺排行榜 (Top 15)</h3>
           <div id="racer-list">
             <p style="text-align: center; opacity: 0.7; margin-top: 90px;">等待玩家掃碼加入中...</p>
           </div>
@@ -469,10 +469,10 @@
       }
 
       arr.sort((a, b) => (b.score || 0) - (a.score || 0));
-      const top10 = arr.slice(0, 10);
-      const maxScore = Math.max(100, top10[0].score || 100);
+      const top15 = arr.slice(0, 15);
+      const maxScore = Math.max(100, top15[0].score || 100);
 
-      listEl.innerHTML = top10.map((p, idx) => {
+      listEl.innerHTML = top15.map((p, idx) => {
         const score = p.score || 0;
         const pct = Math.min(100, Math.round((score / maxScore) * 100));
         const medal = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `#${idx + 1}`;
