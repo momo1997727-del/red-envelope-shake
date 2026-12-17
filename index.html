@@ -81,6 +81,29 @@
       margin: 0 auto 10px;
       object-fit: contain;
     }
+    .host-side-decor {
+      position: fixed;
+      bottom: 0;
+      height: auto;
+      max-height: 78vh;
+      object-fit: contain;
+      pointer-events: none;
+    }
+    .decor-chiu-b {
+      left: 16px;
+      width: 190px;
+      z-index: 60;
+    }
+    .decor-ou-b {
+      right: 120px;
+      width: 210px;
+      z-index: 60;
+    }
+    .decor-lin-b {
+      right: 16px;
+      width: 220px;
+      z-index: 65;
+    }
    .player-title-img {
       display: block;
       width: 100%;
@@ -291,6 +314,9 @@
 
   <!-- 2. 大螢幕端 -->
   <div id="view-host" class="card hidden">
+    <img src="./chiu_b.png" alt="chiu_b" class="host-side-decor decor-chiu-b" />
+    <img src="./ou_b.png" alt="ou_b" class="host-side-decor decor-ou-b" />
+    <img src="./lin_b.png" alt="lin_b" class="host-side-decor decor-lin-b" />
     <h2 class="gold-text host-title">
       <img src="./lin.png" alt="lin.png" class="host-avatar" />
       <img src="./chiu.png" alt="chiu.png" class="host-avatar" />
